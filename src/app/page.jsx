@@ -6,8 +6,10 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/session';
-import { DEFAULT_SITE_SETTINGS } from '@/lib/siteSettings';
 import LoadingScreen from '@/components/reusable/LoadingScreen';
+import DashboardTemplate from '@/templates/DashboardTemplate';
+import { getSiteSettings } from '@/lib/siteSettings.server';
+
 // Page Metadata
 export const metadata = {
   title: 'Dashboard',
@@ -21,30 +23,25 @@ async function AuthenticatedDashboard() {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const session = verifySessionToken(token);
+  const settings = await getSiteSettings();
 
   if (!session) {
     redirect('/login');
   }
 
   return (
-    <main className="flex min-h-dvh w-full flex-col items-center justify-center bg-background p-4 text-foreground sm:p-6 lg:p-10 2xl:p-14">
-      {/* Authenticated Workspace Shell */}
-      <section className="w-full max-w-2xl rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8 2xl:max-w-3xl 2xl:p-10">
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary sm:text-sm">
-          {DEFAULT_SITE_SETTINGS.companyName}
-        </p>
-
-        <h1 className="mt-1.5 text-xl font-bold tracking-tight text-foreground sm:text-2xl 2xl:text-3xl">
+    <DashboardTemplate user={session} settings={settings}>
+      <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+        <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
           Welcome, {session.fullName}
         </h1>
-
-        <p className="mt-1.5 text-xs text-muted sm:text-sm 2xl:text-base">
+        <p className="mt-1.5 text-xs text-muted sm:text-sm">
           Signed in as{' '}
           <span className="font-medium text-foreground">{session.email}</span> (
           {session.role})
         </p>
       </section>
-    </main>
+    </DashboardTemplate>
   );
 }
 

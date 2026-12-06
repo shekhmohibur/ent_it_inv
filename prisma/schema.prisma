@@ -23,3 +23,17 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// site settings ----------------------------------------
+
+model SiteSetting {
+  id          String   @id @default("default")
+  companyName String   @default("IT Inventory")
+  logoFile    String   @default("")
+  logoUrl     String   @default("")
+  authBgFile  String   @default("")
+  authBgUrl   String   @default("https://it.kaizerknitwear.com/static/assets/images/auth/Slaid-1.webp")
+  theme       String   @default("default")
+  customTheme Json?
+  updatedAt   DateTime @updatedAt
+}

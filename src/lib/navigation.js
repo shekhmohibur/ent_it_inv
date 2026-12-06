@@ -1,0 +1,68 @@
+// File: src/lib/navigation.js
+// Description: Centralized sidebar navigation groups with nested submenu items for the accordion system.
+
+export const SIDEBAR_NAVIGATION = [
+  {
+    group: 'Overview',
+    items: [
+      { id: 'dashboard', label: 'Dashboard', href: '/', icon: 'dashboard' },
+      { id: 'reports', label: 'Reports', href: '/reports', icon: 'reports' },
+    ],
+  },
+  {
+    group: 'Inventory',
+    items: [
+      {
+        id: 'assets',
+        label: 'Assets',
+        icon: 'assets',
+        children: [
+          { label: 'All Assets', href: '/assets' },
+          { label: 'Add New Asset', href: '/assets/new' },
+          { label: 'Categories', href: '/categories' },
+        ],
+      },
+      {
+        id: 'allocations',
+        label: 'Allocations',
+        icon: 'allocations',
+        children: [
+          { label: 'Assigned Assets', href: '/allocations' },
+          { label: 'Assign Asset', href: '/allocations/new' },
+          { label: 'Return History', href: '/allocations/history' },
+        ],
+      },
+      {
+        id: 'maintenance',
+        label: 'Maintenance',
+        icon: 'maintenance',
+        children: [
+          { label: 'Repair Logs', href: '/maintenance' },
+          { label: 'Scheduled Service', href: '/maintenance/schedule' },
+        ],
+      },
+    ],
+  },
+  {
+    group: 'Administration',
+    items: [
+      {
+        id: 'users',
+        label: 'Users & Access',
+        icon: 'users',
+        roles: ['ADMIN'],
+        children: [
+          { label: 'All Users', href: '/users' },
+          { label: 'Pending Approvals', href: '/users/approvals' },
+        ],
+      },
+      {
+        id: 'settings',
+        label: 'Settings',
+        href: '/settings',
+        icon: 'settings',
+        roles: ['ADMIN'],
+      },
+    ],
+  },
+];

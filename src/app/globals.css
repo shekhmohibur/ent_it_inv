@@ -1,115 +1,106 @@
 /* File: src/app/globals.css */
-/* Description: Enterprise theme variables (site-settings controllable) and subtle grid texture. */
+/* Description: Tailwind v4 dynamic theme token bindings and switchable site themes. */
 
 @import "tailwindcss";
 
-/* Default Light Theme Variables (Site Settings Defaults) */
+/* Default Theme (Original Enterprise Light) */
 :root {
-  --theme-primary: #2563eb;
-  --theme-primary-hover: #1d4ed8;
-  --theme-primary-foreground: #ffffff;
-
-  --theme-secondary: #f1f5f9;
-  --theme-secondary-hover: #e2e8f0;
-  --theme-secondary-foreground: #0f172a;
-
-  --theme-danger: #dc2626;
-  --theme-danger-hover: #b91c1c;
-  --theme-danger-foreground: #ffffff;
-
-  --theme-background: #f4f6f9;
-  --theme-surface: #ffffff;
-  --theme-surface-hover: #f8fafc;
-  --theme-input: #ffffff;
-  --theme-foreground: #0f172a;
-  --theme-muted: #64748b;
-  --theme-border: #e2e8f0;
-  --theme-ring: #2563eb;
-
-  /* Brand Panel Tokens (Auth / Showcase Sidebars) */
-  --theme-brand-panel: #0b1120;
-  --theme-brand-panel-foreground: #f8fafc;
-  --theme-brand-panel-muted: #94a3b8;
-  --theme-brand-panel-border: rgba(148, 163, 184, 0.16);
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-hover: #f1f5f9;
+  --input: #ffffff;
+  --border: #e2e8f0;
+  --muted: #64748b;
+  --secondary: #f1f5f9;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --ring: #3b82f6;
+  --danger: #dc2626;
 }
 
-/* Dark Theme Variables */
-.dark {
-  --theme-primary: #3b82f6;
-  --theme-primary-hover: #2563eb;
-  --theme-primary-foreground: #ffffff;
-
-  --theme-secondary: #1e293b;
-  --theme-secondary-hover: #334155;
-  --theme-secondary-foreground: #f8fafc;
-
-  --theme-danger: #ef4444;
-  --theme-danger-hover: #dc2626;
-  --theme-danger-foreground: #ffffff;
-
-  --theme-background: #090d16;
-  --theme-surface: #111827;
-  --theme-surface-hover: #1f2937;
-  --theme-input: #0b1120;
-  --theme-foreground: #f8fafc;
-  --theme-muted: #94a3b8;
-  --theme-border: #1e293b;
-  --theme-ring: #60a5fa;
-
-  --theme-brand-panel: #050811;
-  --theme-brand-panel-foreground: #f8fafc;
-  --theme-brand-panel-muted: #94a3b8;
-  --theme-brand-panel-border: rgba(148, 163, 184, 0.14);
-}
-
-/* Map CSS Variables to Tailwind Utility Classes */
+/* Bind Tailwind v4 utilities directly to live CSS variables */
 @theme inline {
-  --color-primary: var(--theme-primary);
-  --color-primary-hover: var(--theme-primary-hover);
-  --color-primary-foreground: var(--theme-primary-foreground);
-
-  --color-secondary: var(--theme-secondary);
-  --color-secondary-hover: var(--theme-secondary-hover);
-  --color-secondary-foreground: var(--theme-secondary-foreground);
-
-  --color-danger: var(--theme-danger);
-  --color-danger-hover: var(--theme-danger-hover);
-  --color-danger-foreground: var(--theme-danger-foreground);
-
-  --color-background: var(--theme-background);
-  --color-surface: var(--theme-surface);
-  --color-surface-hover: var(--theme-surface-hover);
-  --color-input: var(--theme-input);
-  --color-foreground: var(--theme-foreground);
-  --color-muted: var(--theme-muted);
-  --color-border: var(--theme-border);
-  --color-ring: var(--theme-ring);
-
-  --color-brand-panel: var(--theme-brand-panel);
-  --color-brand-panel-foreground: var(--theme-brand-panel-foreground);
-  --color-brand-panel-muted: var(--theme-brand-panel-muted);
-  --color-brand-panel-border: var(--theme-brand-panel-border);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-danger: var(--danger);
 }
 
-/* Base Document Defaults */
-body {
-  background-color: var(--theme-background);
-  color: var(--theme-foreground);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* ==========================================================================
+   Switchable Site Themes
+   ========================================================================== */
+
+[data-theme="slate-dark"] {
+  --background: #0b1120;
+  --foreground: #f1f5f9;
+  --surface: #111827;
+  --surface-hover: #1e293b;
+  --input: #0f172a;
+  --border: #1f2937;
+  --muted: #94a3b8;
+  --secondary: #1e293b;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-foreground: #ffffff;
+  --ring: #3b82f6;
+  --danger: #f87171;
 }
 
-/* Subtle Technical Grid Utility for Enterprise Panels */
-.bg-tech-grid {
-  background-image: linear-gradient(
-      to right,
-      var(--theme-brand-panel-border) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      var(--theme-brand-panel-border) 1px,
-      transparent 1px
-    );
-  background-size: 36px 36px;
+[data-theme="emerald"] {
+  --background: #f4f7f6;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-hover: #ecfdf5;
+  --input: #ffffff;
+  --border: #d1fae5;
+  --muted: #475569;
+  --secondary: #ecfdf5;
+  --primary: #059669;
+  --primary-hover: #047857;
+  --primary-foreground: #ffffff;
+  --ring: #10b981;
+  --danger: #dc2626;
+}
+
+[data-theme="indigo"] {
+  --background: #f5f7ff;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-hover: #eef2ff;
+  --input: #ffffff;
+  --border: #e0e7ff;
+  --muted: #475569;
+  --secondary: #eef2ff;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-foreground: #ffffff;
+  --ring: #6366f1;
+  --danger: #dc2626;
+}
+
+[data-theme="carbon"] {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --surface: #18181b;
+  --surface-hover: #27272a;
+  --input: #111113;
+  --border: #27272a;
+  --muted: #a1a1aa;
+  --secondary: #27272a;
+  --primary: #06b6d4;
+  --primary-hover: #0891b2;
+  --primary-foreground: #083344;
+  --ring: #22d3ee;
+  --danger: #f87171;
 }

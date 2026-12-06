@@ -1,7 +1,7 @@
 // File: src/app/signup/page.jsx
 // Description: Route page rendering SignupForm inside AuthTemplate with wide card sizing.
 
-import SignupForm from '@/components/reusable/shared/SignupForm';
+import SignupForm from "@/components/shared/SignupForm";
 import AuthTemplate from '@/templates/AuthTemplate';
 
 

@@ -1,17 +1,18 @@
 // File: src/lib/siteSettings.js
 // Description: Centralized manageable site settings and media resolver (supports local file path or external URL).
 
+import { DEFAULT_CUSTOM_THEME } from "./themes";
+
 // Default Site Settings (can be overridden by database / site settings later)
 export const DEFAULT_SITE_SETTINGS = {
-  companyName: 'Kaizer Knitwears Ltd.',
-  logo: {
-    file: '', // e.g. '/uploads/logo.png'
-    url: 'https://it.kaizerknitwear.com/media/core/branding/logo_IcoB1kA_blIXCOD.png',  // e.g. 'https://example.com/logo.png'
-  },
+  companyName: 'IT Inventory',
+  logo: { file: '', url: '' },
   authBackground: {
-    file: '', // e.g. '/uploads/auth-bg.webp'
+    file: '',
     url: 'https://it.kaizerknitwear.com/static/assets/images/auth/Slaid-1.webp',
   },
+  theme: 'default',
+  customTheme: DEFAULT_CUSTOM_THEME,
 };
 
 // Function: resolveMediaSource

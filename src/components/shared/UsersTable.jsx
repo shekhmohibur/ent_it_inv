@@ -1,10 +1,10 @@
 // File: src/components/shared/UsersTable.jsx
-// Description: Full-width enterprise user management table with icon actions (view, edit, approve, reject, delete) and modals.
+// Description: Full-width enterprise user management table linking to dedicated View and Edit pages.
 
 'use client';
 
+import Link from 'next/link';
 import useUsersManagement from '@/hooks/useUsersManagement';
-import { UserViewModal, UserEditModal } from '@/components/shared/UserModals';
 
 const STATUS_TABS = [
   { key: 'ALL', label: 'All' },
@@ -52,15 +52,7 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
     busyUserId,
     serverError,
     successMessage,
-    viewingUser,
-    editingUser,
-    modalError,
-    openViewModal,
-    closeViewModal,
-    openEditModal,
-    closeEditModal,
     updateUserField,
-    saveUserEdit,
     deleteUser,
   } = useUsersManagement(initialUsers);
 
@@ -111,7 +103,6 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
 
       {/* Filter & Table Card */}
       <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-        {/* Toolbar: Status Tabs + Search */}
         <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-1.5">
             {STATUS_TABS.map((tab) => {
@@ -150,7 +141,7 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
             <thead>
               <tr className="border-b border-border bg-background/60 text-[11px] font-semibold uppercase tracking-wider text-muted">
                 <th className="px-4 py-3">User</th>
-                <th className="px-4 py-3">Contact & ID</th>
+                <th className="px-4 py-3">Contact &amp; ID</th>
                 <th className="px-4 py-3">Role</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Joined</th>
@@ -174,12 +165,14 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                       key={user.id}
                       className="transition-colors hover:bg-surface-hover/60"
                     >
-                      {/* Full Name & Email */}
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-foreground">
+                          <Link
+                            href={`/users/${user.id}`}
+                            className="font-semibold text-foreground hover:text-primary transition-colors"
+                          >
                             {user.fullName}
-                          </span>
+                          </Link>
                           {isSelf && (
                             <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
                               You
@@ -189,7 +182,6 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                         <p className="text-xs text-muted">{user.email}</p>
                       </td>
 
-                      {/* Phone & Employee ID */}
                       <td className="px-4 py-3.5">
                         <p className="font-medium text-foreground">{user.phone}</p>
                         <p className="font-mono text-xs text-muted">
@@ -197,7 +189,6 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                         </p>
                       </td>
 
-                      {/* Role Selector */}
                       <td className="px-4 py-3.5">
                         <select
                           value={user.role}
@@ -213,7 +204,6 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                         </select>
                       </td>
 
-                      {/* Status Badge */}
                       <td className="px-4 py-3.5">
                         <span
                           className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getStatusBadgeClass(
@@ -224,7 +214,6 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                         </span>
                       </td>
 
-                      {/* Created Date */}
                       <td className="px-4 py-3.5 text-xs text-muted">
                         {formatDate(user.createdAt)}
                       </td>
@@ -232,13 +221,12 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                       {/* Icon Actions */}
                       <td className="px-4 py-3.5 text-right">
                         <div className="inline-flex items-center justify-end gap-1.5">
-                          {/* View Icon Button */}
-                          <button
-                            type="button"
-                            onClick={() => openViewModal(user)}
+                          {/* View Page Link */}
+                          <Link
+                            href={`/users/${user.id}`}
                             title="View details"
                             aria-label={`View ${user.fullName}`}
-                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted hover:bg-surface-hover hover:text-foreground transition-colors"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted hover:bg-surface-hover hover:text-foreground transition-colors"
                           >
                             <svg
                               viewBox="0 0 24 24"
@@ -253,15 +241,14 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                               <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                               <circle cx="12" cy="12" r="3" />
                             </svg>
-                          </button>
+                          </Link>
 
-                          {/* Edit Icon Button */}
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(user)}
+                          {/* Edit Page Link */}
+                          <Link
+                            href={`/users/${user.id}/edit`}
                             title="Edit user"
                             aria-label={`Edit ${user.fullName}`}
-                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                           >
                             <svg
                               viewBox="0 0 24 24"
@@ -276,9 +263,9 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                               <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
                               <path d="m15 5 4 4" />
                             </svg>
-                          </button>
+                          </Link>
 
-                          {/* Approve Icon Button */}
+                          {/* Approve Icon */}
                           {user.status !== 'ACTIVE' && (
                             <button
                               type="button"
@@ -305,7 +292,7 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                             </button>
                           )}
 
-                          {/* Reject Icon Button */}
+                          {/* Reject Icon */}
                           {user.status !== 'REJECTED' && !isSelf && (
                             <button
                               type="button"
@@ -333,7 +320,7 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                             </button>
                           )}
 
-                          {/* Delete Icon Button */}
+                          {/* Delete Icon */}
                           {!isSelf && (
                             <button
                               type="button"
@@ -371,22 +358,6 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
           </table>
         </div>
       </section>
-
-      {/* View & Edit User Modals */}
-      <UserViewModal
-        user={viewingUser}
-        onClose={closeViewModal}
-        onSwitchToEdit={openEditModal}
-      />
-
-      <UserEditModal
-        user={editingUser}
-        isSelf={editingUser?.id === currentUserId}
-        isSaving={Boolean(editingUser && busyUserId === editingUser.id)}
-        error={modalError}
-        onClose={closeEditModal}
-        onSave={saveUserEdit}
-      />
     </div>
   );
 }

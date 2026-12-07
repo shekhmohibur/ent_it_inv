@@ -1,211 +1,19 @@
 // File: src/components/shared/RolesManager.jsx
-// Description: Full-width role & permission management cards with create/edit modal.
+// Description: Full-width role cards linking to separate Create and Edit role pages.
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import Input from '@/components/reusable/Input';
+import Link from 'next/link';
 import Button from '@/components/reusable/Button';
-import { PERMISSION_GROUPS, ALL_PERMISSION_KEYS } from '@/lib/permissions';
 import useRolesManagement from '@/hooks/useRolesManagement';
-
-// Component: RoleFormModal
-function RoleFormModal({ isOpen, role, isSaving, error, onClose, onSave }) {
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [permissions, setPermissions] = useState([]);
-
-  const isAdminRole = role?.name === 'ADMIN';
-
-  useEffect(() => {
-    if (!isOpen) return;
-    setName(role?.name || '');
-    setDescription(role?.description || '');
-    setPermissions(
-      role?.name === 'ADMIN' ? ALL_PERMISSION_KEYS : role?.permissions || []
-    );
-  }, [isOpen, role]);
-
-  if (!isOpen) return null;
-
-  const togglePermission = (key) => {
-    if (isAdminRole) return;
-    setPermissions((prev) =>
-      prev.includes(key) ? prev.filter((p) => p !== key) : [...prev, key]
-    );
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    await onSave({ name, description, permissions });
-  };
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="role-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[2px]"
-      onClick={onClose}
-    >
-      <div
-        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-surface p-5 shadow-2xl sm:p-6"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-border pb-3.5">
-          <div>
-            <h2
-              id="role-modal-title"
-              className="text-base font-bold text-foreground sm:text-lg"
-            >
-              {role ? `Edit Role: ${role.name}` : 'Create Custom Role'}
-            </h2>
-            <p className="mt-0.5 text-xs text-muted">
-              Configure role details and module-level permissions.
-            </p>
-          </div>
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={onClose}
-            aria-label="Close modal"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted hover:bg-surface-hover hover:text-foreground transition-colors"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {error && (
-            <div
-              role="alert"
-              className="rounded-lg border border-danger/30 bg-danger/10 px-3.5 py-2 text-xs font-medium text-danger"
-            >
-              {error}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            <Input
-              id="role-name"
-              name="name"
-              label="Role Name"
-              type="text"
-              placeholder="e.g. IT_MANAGER"
-              required
-              disabled={Boolean(role?.isSystem)}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <Input
-              id="role-description"
-              name="description"
-              label="Description"
-              type="text"
-              placeholder="Short summary of responsibilities"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </div>
-
-          {/* Permissions Matrix */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-                Permissions ({permissions.length}/{ALL_PERMISSION_KEYS.length})
-              </span>
-              {isAdminRole && (
-                <span className="text-[11px] font-medium text-primary">
-                  ADMIN retains all permissions
-                </span>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {PERMISSION_GROUPS.map((group) => (
-                <div
-                  key={group.module}
-                  className="rounded-xl border border-border bg-background p-3.5"
-                >
-                  <p className="mb-2 text-xs font-semibold text-foreground">
-                    {group.module}
-                  </p>
-                  <div className="space-y-2">
-                    {group.permissions.map((perm) => {
-                      const checked = permissions.includes(perm.key);
-                      return (
-                        <label
-                          key={perm.key}
-                          className={`flex items-center gap-2.5 text-xs ${
-                            isAdminRole ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            disabled={isAdminRole}
-                            onChange={() => togglePermission(perm.key)}
-                            className="h-4 w-4 rounded border-border accent-primary"
-                          />
-                          <span className="text-foreground">{perm.label}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Footer */}
-          <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              disabled={isSaving}
-              onClick={onClose}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" size="sm" disabled={isSaving}>
-              {isSaving ? 'Saving...' : role ? 'Save Changes' : 'Create Role'}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
 
 // Component: RolesManager
 export default function RolesManager({ initialRoles = [] }) {
   const {
     roles,
-    isModalOpen,
-    editingRole,
     busyRoleId,
-    isSaving,
     serverError,
-    modalError,
     successMessage,
-    openCreateModal,
-    openEditModal,
-    closeModal,
-    saveRole,
     deleteRole,
   } = useRolesManagement(initialRoles);
 
@@ -222,9 +30,11 @@ export default function RolesManager({ initialRoles = [] }) {
           </p>
         </div>
 
-        <Button type="button" variant="primary" size="md" onClick={openCreateModal}>
-          + Create Role
-        </Button>
+        <Link href="/users/roles/new">
+          <Button type="button" variant="primary" size="md">
+            + Create Role
+          </Button>
+        </Link>
       </div>
 
       {/* Feedback Alerts */}
@@ -271,12 +81,11 @@ export default function RolesManager({ initialRoles = [] }) {
 
                   {/* Icon Actions */}
                   <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(role)}
+                    <Link
+                      href={`/users/roles/${role.id}/edit`}
                       title="Edit role"
                       aria-label={`Edit ${role.name}`}
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -291,7 +100,7 @@ export default function RolesManager({ initialRoles = [] }) {
                         <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
                         <path d="m15 5 4 4" />
                       </svg>
-                    </button>
+                    </Link>
 
                     {!role.isSystem && (
                       <button
@@ -344,16 +153,6 @@ export default function RolesManager({ initialRoles = [] }) {
           );
         })}
       </div>
-
-      {/* Create / Edit Role Modal */}
-      <RoleFormModal
-        isOpen={isModalOpen}
-        role={editingRole}
-        isSaving={isSaving}
-        error={modalError}
-        onClose={closeModal}
-        onSave={saveRole}
-      />
     </div>
   );
 }

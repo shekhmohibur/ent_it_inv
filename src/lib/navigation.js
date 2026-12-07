@@ -23,12 +23,6 @@ export const SIDEBAR_NAVIGATION = [
         ],
       },
       {
-        id: 'requisitions',
-        label: 'Requisitions',
-        href: '/requisitions',
-        icon: 'allocations',
-      },
-      {
         id: 'allocations',
         label: 'Allocations',
         icon: 'allocations',
@@ -46,6 +40,24 @@ export const SIDEBAR_NAVIGATION = [
           { label: 'Repair Logs', href: '/maintenance' },
           { label: 'Scheduled Service', href: '/maintenance/schedule' },
         ],
+      },
+    ],
+  },
+  {
+    group: 'Procurement',
+    items: [
+      {
+        id: 'requisitions',
+        label: 'Requisitions',
+        href: '/requisitions',
+        icon: 'allocations',
+      },
+      {
+        id: 'purchases',
+        label: 'Purchases',
+        href: '/purchases',
+        icon: 'assets',
+        roles: ['ADMIN'],
       },
     ],
   },

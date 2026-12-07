@@ -1,5 +1,5 @@
 // File: src/app/requisitions/[id]/page.jsx
-// Description: Dedicated page for viewing all line items in a requisition, printing a voucher, and admin review.
+// Description: Dedicated page for viewing requisition details, partial purchase progress, linked POs, and admin review.
 
 import { Suspense } from 'react';
 import Link from 'next/link';
@@ -19,22 +19,6 @@ import LoadingScreen from '@/components/reusable/LoadingScreen';
 export const metadata = {
   title: 'Requisition Details',
 };
-
-// Function: formatDate
-function formatDate(dateValue) {
-  if (!dateValue) return '—';
-  try {
-    return new Intl.DateTimeFormat('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(dateValue));
-  } catch {
-    return '—';
-  }
-}
 
 // Component: RequisitionDetailContent
 async function RequisitionDetailContent({ params }) {
@@ -56,6 +40,10 @@ async function RequisitionDetailContent({ params }) {
         items: { orderBy: { createdAt: 'asc' } },
         requester: { select: { id: true, fullName: true, email: true, idNo: true } },
         reviewedBy: { select: { id: true, fullName: true } },
+        purchaseOrders: {
+          orderBy: { createdAt: 'desc' },
+          select: { id: true, poNo: true, vendorName: true, status: true },
+        },
       },
     }),
   ]);
@@ -68,6 +56,8 @@ async function RequisitionDetailContent({ params }) {
   if (!isAdmin && !isOwner) redirect('/requisitions');
 
   const canEdit = isAdmin || (isOwner && requisition.status === 'PENDING');
+  const canCreatePO =
+    isAdmin && ['APPROVED', 'PARTIALLY_FULFILLED'].includes(requisition.status);
   const { totalUnits } = getRequisitionSummary(requisition.items);
 
   const serialized = {
@@ -84,30 +74,12 @@ async function RequisitionDetailContent({ params }) {
   return (
     <DashboardTemplate user={session} settings={settings}>
       <div className="w-full space-y-5">
-        {/* Print-Only Company Voucher Header */}
-        <div className="print-only hidden border-b-2 border-slate-900 pb-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-lg font-bold text-slate-900">
-                {settings.companyName}
-              </p>
-              <p className="text-xs text-slate-600">
-                IT Equipment Requisition Voucher
-              </p>
-            </div>
-            <div className="text-right text-xs text-slate-700">
-              <p className="font-mono font-bold">{requisition.reqNo}</p>
-              <p>Date: {formatDate(requisition.createdAt)}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Screen Header */}
+        {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Link
               href="/requisitions"
-              className="no-print text-xs font-semibold text-primary hover:underline"
+              className="text-xs font-semibold text-primary hover:underline"
             >
               ← Back to Requisitions
             </Link>
@@ -125,13 +97,21 @@ async function RequisitionDetailContent({ params }) {
             </h1>
           </div>
 
-          <div className="no-print flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <PrintButton href={`/requisitions/${requisition.id}/print`} />
 
             {canEdit && (
               <Link href={`/requisitions/${requisition.id}/edit`}>
                 <Button type="button" variant="secondary" size="md">
                   Edit Requisition
+                </Button>
+              </Link>
+            )}
+
+            {canCreatePO && (
+              <Link href={`/purchases/new?requisitionId=${requisition.id}`}>
+                <Button type="button" variant="primary" size="md">
+                  + Create Purchase Order
                 </Button>
               </Link>
             )}
@@ -204,7 +184,7 @@ async function RequisitionDetailContent({ params }) {
           )}
         </section>
 
-        {/* Requested Line Items Table */}
+        {/* Requested Line Items Table with Partial Purchase Progress */}
         <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
           <div className="border-b border-border p-5 sm:px-6">
             <h2 className="text-base font-semibold text-foreground sm:text-lg">
@@ -213,66 +193,80 @@ async function RequisitionDetailContent({ params }) {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[600px] border-collapse text-left">
+            <table className="w-full min-w-[720px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-border bg-background/60 text-[11px] font-semibold uppercase tracking-wider text-muted">
                   <th className="px-5 py-3">#</th>
                   <th className="px-5 py-3">Item Name / Model</th>
                   <th className="px-5 py-3">Category</th>
                   <th className="px-5 py-3">Specifications / Notes</th>
-                  <th className="px-5 py-3 text-right">Quantity</th>
+                  <th className="px-5 py-3 text-right">Approved Qty</th>
+                  <th className="px-5 py-3 text-right">Purchased</th>
+                  <th className="px-5 py-3 text-right">Remaining</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-xs sm:text-sm">
-                {requisition.items.map((item, idx) => (
-                  <tr key={item.id} className="hover:bg-surface-hover/50">
-                    <td className="px-5 py-3.5 font-mono text-xs text-muted">
-                      {idx + 1}
-                    </td>
-                    <td className="px-5 py-3.5 font-semibold text-foreground">
-                      {item.title}
-                    </td>
-                    <td className="px-5 py-3.5 text-foreground">{item.category}</td>
-                    <td className="px-5 py-3.5 text-muted">
-                      {item.specs || '—'}
-                    </td>
-                    <td className="px-5 py-3.5 text-right font-semibold text-foreground">
-                      {item.quantity}
-                    </td>
-                  </tr>
-                ))}
+                {requisition.items.map((item, idx) => {
+                  const purchased = item.purchasedQty || 0;
+                  const remaining = Math.max(0, item.quantity - purchased);
+
+                  return (
+                    <tr key={item.id} className="hover:bg-surface-hover/50">
+                      <td className="px-5 py-3.5 font-mono text-xs text-muted">
+                        {idx + 1}
+                      </td>
+                      <td className="px-5 py-3.5 font-semibold text-foreground">
+                        {item.title}
+                      </td>
+                      <td className="px-5 py-3.5 text-foreground">{item.category}</td>
+                      <td className="px-5 py-3.5 text-muted">
+                        {item.specs || '—'}
+                      </td>
+                      <td className="px-5 py-3.5 text-right font-semibold text-foreground">
+                        {item.quantity}
+                      </td>
+                      <td className="px-5 py-3.5 text-right font-semibold text-emerald-600 dark:text-emerald-400">
+                        {purchased}
+                      </td>
+                      <td className="px-5 py-3.5 text-right font-semibold text-amber-600 dark:text-amber-400">
+                        {remaining}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </section>
 
-        {/* Print-Only Signature Footer */}
-        <div className="print-only hidden pt-12">
-          <div className="grid grid-cols-3 gap-8 text-center text-xs text-slate-700">
-            <div>
-              <div className="border-t border-slate-500 pt-1.5 font-semibold">
-                Requested By ({requisition.requester?.fullName})
-              </div>
+        {/* Linked Purchase Orders */}
+        {requisition.purchaseOrders.length > 0 && (
+          <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6 space-y-3">
+            <h2 className="text-base font-semibold text-foreground sm:text-lg">
+              Linked Purchase Orders ({requisition.purchaseOrders.length})
+            </h2>
+            <div className="flex flex-wrap gap-2.5">
+              {requisition.purchaseOrders.map((po) => (
+                <Link
+                  key={po.id}
+                  href={`/purchases/${po.id}`}
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground hover:border-primary/40 hover:bg-surface-hover transition-colors sm:text-sm"
+                >
+                  <span className="font-mono font-bold text-primary">
+                    {po.poNo}
+                  </span>
+                  <span className="text-muted">• {po.vendorName}</span>
+                  <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] font-semibold uppercase">
+                    {po.status}
+                  </span>
+                </Link>
+              ))}
             </div>
-            <div>
-              <div className="border-t border-slate-500 pt-1.5 font-semibold">
-                Department Head
-              </div>
-            </div>
-            <div>
-              <div className="border-t border-slate-500 pt-1.5 font-semibold">
-                Approved By ({requisition.reviewedBy?.fullName || 'IT Admin'})
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Admin Decision Section (Hidden when printing) */}
-        {isAdmin && (
-          <div className="no-print">
-            <RequisitionReviewForm requisition={serialized} />
-          </div>
+          </section>
         )}
+
+        {/* Admin Decision Section */}
+        {isAdmin && <RequisitionReviewForm requisition={serialized} />}
       </div>
     </DashboardTemplate>
   );

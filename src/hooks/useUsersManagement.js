@@ -1,5 +1,5 @@
 // File: src/hooks/useUsersManagement.js
-// Description: Isolated state, search/status filtering, and API actions for the All Users table.
+// Description: Isolated state, search/status filtering, modal controls, and API actions for the All Users table.
 
 'use client';
 
@@ -13,6 +13,11 @@ export default function useUsersManagement(initialUsers = []) {
   const [busyUserId, setBusyUserId] = useState(null);
   const [serverError, setServerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+
+  // Modal states
+  const [viewingUser, setViewingUser] = useState(null);
+  const [editingUser, setEditingUser] = useState(null);
+  const [modalError, setModalError] = useState('');
 
   // Summary counts for stat cards and filter tabs
   const counts = useMemo(() => {
@@ -46,7 +51,26 @@ export default function useUsersManagement(initialUsers = []) {
     });
   }, [users, searchQuery, statusFilter]);
 
-  // Handler: updateUserField
+  // Modal Handlers
+  const openViewModal = (user) => {
+    setViewingUser(user);
+    setEditingUser(null);
+  };
+
+  const closeViewModal = () => setViewingUser(null);
+
+  const openEditModal = (user) => {
+    setModalError('');
+    setEditingUser(user);
+    setViewingUser(null);
+  };
+
+  const closeEditModal = () => {
+    setModalError('');
+    setEditingUser(null);
+  };
+
+  // Handler: updateUserField (Inline table actions: role, approve, reject)
   const updateUserField = async (userId, payload) => {
     setBusyUserId(userId);
     setServerError('');
@@ -63,15 +87,52 @@ export default function useUsersManagement(initialUsers = []) {
 
       if (!res.ok) {
         setServerError(data.error || 'Failed to update user.');
-        return;
+        return false;
       }
 
       setUsers((prev) =>
         prev.map((u) => (u.id === userId ? { ...u, ...data.user } : u))
       );
       setSuccessMessage(data.message || 'User updated.');
+      return true;
     } catch {
       setServerError('Network error. Could not update user.');
+      return false;
+    } finally {
+      setBusyUserId(null);
+    }
+  };
+
+  // Handler: saveUserEdit (Edit modal submission)
+  const saveUserEdit = async (userId, payload) => {
+    setBusyUserId(userId);
+    setModalError('');
+    setServerError('');
+    setSuccessMessage('');
+
+    try {
+      const res = await fetch(`/api/users/${userId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setModalError(data.error || 'Failed to update user.');
+        return false;
+      }
+
+      setUsers((prev) =>
+        prev.map((u) => (u.id === userId ? { ...u, ...data.user } : u))
+      );
+      setSuccessMessage(data.message || 'User updated successfully.');
+      setEditingUser(null);
+      return true;
+    } catch {
+      setModalError('Network error. Could not save changes.');
+      return false;
     } finally {
       setBusyUserId(null);
     }
@@ -119,7 +180,15 @@ export default function useUsersManagement(initialUsers = []) {
     busyUserId,
     serverError,
     successMessage,
+    viewingUser,
+    editingUser,
+    modalError,
+    openViewModal,
+    closeViewModal,
+    openEditModal,
+    closeEditModal,
     updateUserField,
+    saveUserEdit,
     deleteUser,
   };
 }

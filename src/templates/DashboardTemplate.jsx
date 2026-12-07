@@ -45,6 +45,7 @@ export default function DashboardTemplate({
           userRole={user?.role}
           isMobileOpen={isMobileOpen}
           isCollapsed={isCollapsed}
+          settings={settings}
           onCloseMobile={() => setIsMobileOpen(false)}
           onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
           onExpandDesktop={() => setIsCollapsed(false)}

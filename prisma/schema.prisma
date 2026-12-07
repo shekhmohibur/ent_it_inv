@@ -20,6 +20,8 @@ model User {
   password  String
   role      String   @default("USER")
   status    String   @default("PENDING") // PENDING | ACTIVE | REJECTED
+  requisitionsRequested Requisition[] @relation("Requester")
+  requisitionsReviewed  Requisition[] @relation("Reviewer")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -36,4 +38,36 @@ model SiteSetting {
   theme       String   @default("default")
   customTheme Json?
   updatedAt   DateTime @updatedAt
+}
+// roles ------------------------------------------------------
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String   @default("")
+  permissions String[] @default([])
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Requisition
+
+model Requisition {
+  id            String    @id @default(cuid())
+  reqNo         String    @unique
+  title         String
+  category      String    @default("Laptop")
+  quantity      Int       @default(1)
+  priority      String    @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
+  department    String    @default("")
+  justification String    @default("")
+  status        String    @default("PENDING") // PENDING | APPROVED | REJECTED | FULFILLED
+  remarks       String    @default("")
+  requesterId   String
+  requester     User      @relation("Requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  reviewedById  String?
+  reviewedBy    User?     @relation("Reviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 }

@@ -1,9 +1,10 @@
 // File: src/components/shared/UsersTable.jsx
-// Description: Full-width enterprise user management UI with stat cards, filters, role switching, and approval actions.
+// Description: Full-width enterprise user management table with icon actions (view, edit, approve, reject, delete) and modals.
 
 'use client';
 
 import useUsersManagement from '@/hooks/useUsersManagement';
+import { UserViewModal, UserEditModal } from '@/components/shared/UserModals';
 
 const STATUS_TABS = [
   { key: 'ALL', label: 'All' },
@@ -51,7 +52,15 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
     busyUserId,
     serverError,
     successMessage,
+    viewingUser,
+    editingUser,
+    modalError,
+    openViewModal,
+    closeViewModal,
+    openEditModal,
+    closeEditModal,
     updateUserField,
+    saveUserEdit,
     deleteUser,
   } = useUsersManagement(initialUsers);
 
@@ -220,9 +229,56 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                         {formatDate(user.createdAt)}
                       </td>
 
-                      {/* Quick Actions */}
+                      {/* Icon Actions */}
                       <td className="px-4 py-3.5 text-right">
                         <div className="inline-flex items-center justify-end gap-1.5">
+                          {/* View Icon Button */}
+                          <button
+                            type="button"
+                            onClick={() => openViewModal(user)}
+                            title="View details"
+                            aria-label={`View ${user.fullName}`}
+                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted hover:bg-surface-hover hover:text-foreground transition-colors"
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="h-4 w-4"
+                              aria-hidden="true"
+                            >
+                              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                              <circle cx="12" cy="12" r="3" />
+                            </svg>
+                          </button>
+
+                          {/* Edit Icon Button */}
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(user)}
+                            title="Edit user"
+                            aria-label={`Edit ${user.fullName}`}
+                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="h-4 w-4"
+                              aria-hidden="true"
+                            >
+                              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                              <path d="m15 5 4 4" />
+                            </svg>
+                          </button>
+
+                          {/* Approve Icon Button */}
                           {user.status !== 'ACTIVE' && (
                             <button
                               type="button"
@@ -230,12 +286,26 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                               onClick={() =>
                                 updateUserField(user.id, { status: 'ACTIVE' })
                               }
-                              className="cursor-pointer rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/20 disabled:opacity-50 dark:text-emerald-400"
+                              title="Approve user"
+                              aria-label={`Approve ${user.fullName}`}
+                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 disabled:opacity-50 dark:text-emerald-400 transition-colors"
                             >
-                              Approve
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="h-4 w-4"
+                                aria-hidden="true"
+                              >
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
                             </button>
                           )}
 
+                          {/* Reject Icon Button */}
                           {user.status !== 'REJECTED' && !isSelf && (
                             <button
                               type="button"
@@ -243,20 +313,52 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
                               onClick={() =>
                                 updateUserField(user.id, { status: 'REJECTED' })
                               }
-                              className="cursor-pointer rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-500/20 disabled:opacity-50 dark:text-amber-400"
+                              title="Reject user"
+                              aria-label={`Reject ${user.fullName}`}
+                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 disabled:opacity-50 dark:text-amber-400 transition-colors"
                             >
-                              Reject
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="h-4 w-4"
+                                aria-hidden="true"
+                              >
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                              </svg>
                             </button>
                           )}
 
+                          {/* Delete Icon Button */}
                           {!isSelf && (
                             <button
                               type="button"
                               disabled={isBusy}
                               onClick={() => deleteUser(user)}
-                              className="cursor-pointer rounded-md border border-danger/30 bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger hover:bg-danger/20 disabled:opacity-50"
+                              title="Delete user"
+                              aria-label={`Delete ${user.fullName}`}
+                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-danger/30 bg-danger/10 text-danger hover:bg-danger/20 disabled:opacity-50 transition-colors"
                             >
-                              Delete
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="h-4 w-4"
+                                aria-hidden="true"
+                              >
+                                <path d="M3 6h18" />
+                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                <line x1="10" y1="11" x2="10" y2="17" />
+                                <line x1="14" y1="11" x2="14" y2="17" />
+                              </svg>
                             </button>
                           )}
                         </div>
@@ -269,6 +371,22 @@ export default function UsersTable({ initialUsers = [], currentUserId }) {
           </table>
         </div>
       </section>
+
+      {/* View & Edit User Modals */}
+      <UserViewModal
+        user={viewingUser}
+        onClose={closeViewModal}
+        onSwitchToEdit={openEditModal}
+      />
+
+      <UserEditModal
+        user={editingUser}
+        isSelf={editingUser?.id === currentUserId}
+        isSaving={Boolean(editingUser && busyUserId === editingUser.id)}
+        error={modalError}
+        onClose={closeEditModal}
+        onSave={saveUserEdit}
+      />
     </div>
   );
 }

@@ -80,7 +80,7 @@ const {
             name="idNo"
             label="ID No"
             type="text"
-            placeholder="EMP-1024"
+            placeholder="EMP-ID-NO"
             autoComplete="off"
             required
             value={formData.idNo}

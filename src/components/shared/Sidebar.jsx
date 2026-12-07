@@ -5,6 +5,7 @@
 
 import Link from 'next/link';
 import useSidebar from '@/hooks/useSidebar';
+import { DEFAULT_SITE_SETTINGS, resolveMediaSource } from '@/lib/siteSettings';
 
 // Function: NavIcon
 // Renders inline SVG icons for top-level sidebar items.
@@ -90,6 +91,7 @@ export default function Sidebar({
   onCloseMobile,
   onToggleCollapse,
   onExpandDesktop,
+  settings,
 }) {
   const { visibleGroups, openMenuId, toggleMenu, isRouteActive } = useSidebar({
     userRole,
@@ -97,6 +99,9 @@ export default function Sidebar({
     onExpandDesktop,
   });
 
+    const companyName = settings.companyName ?? DEFAULT_SITE_SETTINGS.companyName;
+    const logoSrc = resolveMediaSource(settings.logo ?? DEFAULT_SITE_SETTINGS.logo);
+    
   return (
     <>
       {/* Mobile Backdrop Overlay */}
@@ -119,9 +124,13 @@ export default function Sidebar({
       >
         {/* Mobile Drawer Header */}
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4 lg:hidden">
-          <span className="text-sm font-semibold tracking-tight text-foreground">
-            Navigation
-          </span>
+          {logoSrc && (
+            <img
+              src={logoSrc}
+              alt={companyName ? `${companyName} logo` : 'Company logo'}
+              className="h-7 w-auto max-w-28 shrink-0 object-contain sm:h-8 2xl:h-9"
+            />
+          )}
           <button
             type="button"
             onClick={onCloseMobile}

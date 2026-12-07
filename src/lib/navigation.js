@@ -23,6 +23,12 @@ export const SIDEBAR_NAVIGATION = [
         ],
       },
       {
+        id: 'requisitions',
+        label: 'Requisitions',
+        href: '/requisitions',
+        icon: 'allocations',
+      },
+      {
         id: 'allocations',
         label: 'Allocations',
         icon: 'allocations',
@@ -53,7 +59,7 @@ export const SIDEBAR_NAVIGATION = [
         roles: ['ADMIN'],
         children: [
           { label: 'All Users', href: '/users' },
-          { label: 'Pending Approvals', href: '/users/approvals' },
+          { label: 'Manage Roles', href: '/users/roles' },
         ],
       },
       {

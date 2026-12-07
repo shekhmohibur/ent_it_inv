@@ -36,7 +36,7 @@ export default function RequisitionReviewForm({ requisition }) {
         setError(data.error || 'Failed to update requisition.');
         return;
       }
-
+      router.refresh();
       router.push('/requisitions');
       router.refresh();
     } catch {

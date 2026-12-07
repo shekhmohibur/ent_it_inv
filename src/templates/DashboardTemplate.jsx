@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import Topbar from '@/components/shared/Topbar';
 import Sidebar from '@/components/shared/Sidebar';
+import LiveSync from '@/components/shared/LiveSync';
 
 // Component: DashboardTemplate
 export default function DashboardTemplate({
@@ -30,6 +31,7 @@ export default function DashboardTemplate({
 
   return (
     <div className="flex min-h-dvh w-full flex-col bg-background text-foreground">
+      <LiveSync/>
       {/* Sticky Topbar */}
       <Topbar
         user={user}

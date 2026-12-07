@@ -1,15 +1,15 @@
 // File: src/app/api/requisitions/route.js
-// Description: Authenticated endpoints to list requisitions (all for ADMIN, own for USER) and submit new requests.
+// Description: Authenticated endpoints to list multi-item requisitions and submit new requests.
 
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import prisma from '@/lib/prisma';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/session';
+import { sanitizeRequisitionItems } from '@/lib/requisitionItems';
 
 const ALLOWED_PRIORITIES = new Set(['LOW', 'MEDIUM', 'HIGH', 'URGENT']);
 
 // Function: generateReqNo
-// Generates a readable unique requisition number (e.g. REQ-2026-4821).
 function generateReqNo() {
   const year = new Date().getFullYear();
   const suffix = Math.floor(1000 + Math.random() * 9000);
@@ -33,6 +33,7 @@ export async function GET() {
       where,
       orderBy: { createdAt: 'desc' },
       include: {
+        items: { orderBy: { createdAt: 'asc' } },
         requester: { select: { id: true, fullName: true, email: true, idNo: true } },
         reviewedBy: { select: { id: true, fullName: true } },
       },
@@ -48,7 +49,7 @@ export async function GET() {
   }
 }
 
-// Handler: POST - Create a new requisition request
+// Handler: POST - Create a new multi-item requisition
 export async function POST(request) {
   try {
     const cookieStore = await cookies();
@@ -60,34 +61,34 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const title = String(body.title || '').trim();
-    const category = String(body.category || 'Laptop').trim();
-    const quantity = Math.max(1, parseInt(body.quantity, 10) || 1);
+    const items = sanitizeRequisitionItems(body.items);
+
+    if (items.length === 0) {
+      return NextResponse.json(
+        { error: 'Add at least one item with a valid title.' },
+        { status: 400 }
+      );
+    }
+
     const rawPriority = String(body.priority || 'MEDIUM').toUpperCase();
     const priority = ALLOWED_PRIORITIES.has(rawPriority) ? rawPriority : 'MEDIUM';
     const department = String(body.department || '').trim();
     const justification = String(body.justification || '').trim();
 
-    if (!title) {
-      return NextResponse.json(
-        { error: 'Item title is required.' },
-        { status: 400 }
-      );
-    }
-
     const created = await prisma.requisition.create({
       data: {
         reqNo: generateReqNo(),
-        title,
-        category,
-        quantity,
         priority,
         department,
         justification,
         status: 'PENDING',
         requesterId: session.userId,
+        items: {
+          create: items,
+        },
       },
       include: {
+        items: { orderBy: { createdAt: 'asc' } },
         requester: { select: { id: true, fullName: true, email: true, idNo: true } },
         reviewedBy: { select: { id: true, fullName: true } },
       },
@@ -101,6 +102,10 @@ export async function POST(request) {
           createdAt: created.createdAt.toISOString(),
           updatedAt: created.updatedAt.toISOString(),
           reviewedAt: created.reviewedAt ? created.reviewedAt.toISOString() : null,
+          items: created.items.map((item) => ({
+            ...item,
+            createdAt: item.createdAt.toISOString(),
+          })),
         },
       },
       { status: 201 }

@@ -1,5 +1,5 @@
 // File: src/app/requisitions/page.jsx
-// Description: Authenticated Requisition & Approval page.
+// Description: Authenticated Requisition & Approval index page.
 
 import { Suspense } from 'react';
 import { cookies } from 'next/headers';
@@ -34,6 +34,7 @@ async function RequisitionsContent() {
       where,
       orderBy: { createdAt: 'desc' },
       include: {
+        items: { orderBy: { createdAt: 'asc' } },
         requester: { select: { id: true, fullName: true, email: true, idNo: true } },
         reviewedBy: { select: { id: true, fullName: true } },
       },
@@ -45,6 +46,10 @@ async function RequisitionsContent() {
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
     reviewedAt: r.reviewedAt ? r.reviewedAt.toISOString() : null,
+    items: r.items.map((item) => ({
+      ...item,
+      createdAt: item.createdAt.toISOString(),
+    })),
   }));
 
   return (

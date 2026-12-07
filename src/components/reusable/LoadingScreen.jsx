@@ -5,7 +5,7 @@ import { DEFAULT_SITE_SETTINGS, resolveMediaSource } from '@/lib/siteSettings';
 
 // Component: LoadingScreen
 export default function LoadingScreen({
-  title = 'Loading workspace',
+  title = 'Loading',
   subtitle = 'Please wait while we prepare your data...',
   fullScreen = true,
 }) {

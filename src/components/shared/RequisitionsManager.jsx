@@ -1,11 +1,12 @@
 // File: src/components/shared/RequisitionsManager.jsx
-// Description: Full-width Requisitions table linking to dedicated New, View/Review, and Edit pages.
+// Description: Full-width Requisitions table displaying multi-item summaries and linking to New, View, and Edit pages.
 
 'use client';
 
 import Link from 'next/link';
 import Button from '@/components/reusable/Button';
 import useRequisitions from '@/hooks/useRequisitions';
+import { getRequisitionSummary } from '@/lib/requisitionItems';
 
 const STATUS_TABS = [
   { key: 'ALL', label: 'All' },
@@ -74,8 +75,8 @@ export default function RequisitionsManager({
           </h1>
           <p className="mt-1 text-xs text-muted sm:text-sm">
             {isAdmin
-              ? 'Review, approve, and track IT equipment requisitions across departments.'
-              : 'Submit new IT equipment requests and track their approval status.'}
+              ? 'Review, approve, and track multi-item IT requisitions across departments.'
+              : 'Submit multi-item IT equipment requests and track their approval status.'}
           </p>
         </div>
 
@@ -167,8 +168,8 @@ export default function RequisitionsManager({
           <table className="w-full min-w-[820px] border-collapse text-left">
             <thead>
               <tr className="border-b border-border bg-background/60 text-[11px] font-semibold uppercase tracking-wider text-muted">
-                <th className="px-4 py-3">Req No &amp; Item</th>
-                <th className="px-4 py-3">Category / Qty</th>
+                <th className="px-4 py-3">Req No &amp; Items</th>
+                <th className="px-4 py-3">Lines / Total Qty</th>
                 <th className="px-4 py-3">Requester</th>
                 <th className="px-4 py-3">Priority</th>
                 <th className="px-4 py-3">Status</th>
@@ -189,6 +190,8 @@ export default function RequisitionsManager({
                     isAdmin ||
                     (req.requesterId === currentUserId && req.status === 'PENDING');
                   const canDelete = canEdit;
+                  const { headline, totalUnits } = getRequisitionSummary(req.items);
+                  const lineCount = req.items?.length || 0;
 
                   return (
                     <tr
@@ -202,12 +205,14 @@ export default function RequisitionsManager({
                         >
                           {req.reqNo}
                         </Link>
-                        <p className="font-semibold text-foreground">{req.title}</p>
+                        <p className="font-semibold text-foreground">{headline}</p>
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <p className="font-medium text-foreground">{req.category}</p>
-                        <p className="text-xs text-muted">Qty: {req.quantity}</p>
+                        <p className="font-medium text-foreground">
+                          {lineCount} item{lineCount === 1 ? '' : 's'}
+                        </p>
+                        <p className="text-xs text-muted">Total Qty: {totalUnits}</p>
                       </td>
 
                       <td className="px-4 py-3.5">
@@ -237,7 +242,6 @@ export default function RequisitionsManager({
 
                       <td className="px-4 py-3.5 text-right">
                         <div className="inline-flex items-center justify-end gap-1.5">
-                          {/* View / Review Page Link */}
                           <Link
                             href={`/requisitions/${req.id}`}
                             title={isAdmin ? 'View & Review' : 'View details'}
@@ -259,7 +263,6 @@ export default function RequisitionsManager({
                             </svg>
                           </Link>
 
-                          {/* Edit Page Link */}
                           {canEdit && (
                             <Link
                               href={`/requisitions/${req.id}/edit`}
@@ -283,7 +286,6 @@ export default function RequisitionsManager({
                             </Link>
                           )}
 
-                          {/* Delete / Cancel Icon */}
                           {canDelete && (
                             <button
                               type="button"

@@ -1,9 +1,10 @@
 // File: src/hooks/useRequisitions.js
-// Description: Isolated filtering and delete state for the Requisitions list page.
+// Description: Isolated filtering and delete state for the multi-item Requisitions list page.
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { getRequisitionSummary } from '@/lib/requisitionItems';
 
 // Hook: useRequisitions
 export default function useRequisitions(initialRequisitions = []) {
@@ -14,7 +15,11 @@ export default function useRequisitions(initialRequisitions = []) {
   const [serverError, setServerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Status counts for stat cards and tabs
+  useEffect(() => {
+  setRequisitions(initialRequisitions);
+}, [initialRequisitions]);
+
+  // Status counts
   const counts = useMemo(() => {
     return requisitions.reduce(
       (acc, req) => {
@@ -26,7 +31,7 @@ export default function useRequisitions(initialRequisitions = []) {
     );
   }, [requisitions]);
 
-  // Filtered list
+  // Filtered list (searches reqNo, department, requester, and any line item title/category)
   const filteredRequisitions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
@@ -36,10 +41,15 @@ export default function useRequisitions(initialRequisitions = []) {
       if (!matchesStatus) return false;
       if (!q) return true;
 
+      const matchesItem = (req.items || []).some(
+        (item) =>
+          item.title.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q)
+      );
+
       return (
+        matchesItem ||
         req.reqNo.toLowerCase().includes(q) ||
-        req.title.toLowerCase().includes(q) ||
-        req.category.toLowerCase().includes(q) ||
         req.department.toLowerCase().includes(q) ||
         (req.requester?.fullName || '').toLowerCase().includes(q)
       );
@@ -48,8 +58,9 @@ export default function useRequisitions(initialRequisitions = []) {
 
   // Handler: deleteRequisition
   const deleteRequisition = async (req) => {
+    const { headline } = getRequisitionSummary(req.items);
     const confirmed = window.confirm(
-      `Delete requisition ${req.reqNo} (${req.title})?`
+      `Delete requisition ${req.reqNo} (${headline})?`
     );
     if (!confirmed) return;
 

@@ -55,6 +55,7 @@ export default function RoleForm({ role = null }) {
         return;
       }
 
+      router.refresh();
       router.push('/users/roles');
       router.refresh();
     } catch {

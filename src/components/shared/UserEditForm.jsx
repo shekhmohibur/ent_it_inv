@@ -60,7 +60,7 @@ export default function UserEditForm({ user, isSelf = false }) {
         setError(data.error || 'Failed to update user.');
         return;
       }
-
+      router.refresh();
       router.push('/users');
       router.refresh();
     } catch {

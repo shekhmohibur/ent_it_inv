@@ -3,7 +3,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 
 // Hook: useUsersManagement
 export default function useUsersManagement(initialUsers = []) {
@@ -13,6 +13,10 @@ export default function useUsersManagement(initialUsers = []) {
   const [busyUserId, setBusyUserId] = useState(null);
   const [serverError, setServerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+
+  useEffect(() => {
+  setUsers(initialUsers);
+}, [initialUsers]);
 
   // Summary counts for stat cards and filter tabs
   const counts = useMemo(() => {

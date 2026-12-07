@@ -3,7 +3,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // Hook: useRolesManagement
 export default function useRolesManagement(initialRoles = []) {
@@ -11,6 +11,10 @@ export default function useRolesManagement(initialRoles = []) {
   const [busyRoleId, setBusyRoleId] = useState(null);
   const [serverError, setServerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+
+  useEffect(() => {
+  setRoles(initialRoles);
+}, [initialRoles]);
 
   // Handler: deleteRole
   const deleteRole = async (role) => {

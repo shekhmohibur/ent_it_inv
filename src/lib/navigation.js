@@ -19,8 +19,20 @@ export const SIDEBAR_NAVIGATION = [
         children: [
           { label: 'All Assets', href: '/assets' },
           { label: 'Add New Asset', href: '/assets/new' },
-          { label: 'Categories', href: '/categories' },
         ],
+      },
+      {
+        id: 'stock',
+        label: 'Stock Inventory',
+        href: '/stock',
+        icon: 'assets',
+      },
+      {
+        id: 'categories',
+        label: 'Categories',
+        href: '/categories',
+        icon: 'assets',
+        roles: ['ADMIN'],
       },
       {
         id: 'allocations',

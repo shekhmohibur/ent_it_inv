@@ -6,6 +6,7 @@ import { cookies } from 'next/headers';
 import prisma from '@/lib/prisma';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/session';
 import { syncRequisitionFulfillment } from '@/lib/purchases.server';
+import { syncPurchaseOrderToStock } from '@/lib/stock.server';
 
 const ALLOWED_PO_STATUSES = new Set(['ORDERED', 'RECEIVED', 'CANCELLED']);
 
@@ -55,6 +56,8 @@ export async function PATCH(request, { params }) {
       data: updateData,
     });
 
+    await syncPurchaseOrderToStock(id);
+
     if (existing.requisitionId) {
       await syncRequisitionFulfillment(existing.requisitionId);
     }
@@ -92,6 +95,8 @@ export async function DELETE(_request, { params }) {
     if (!existing) {
       return NextResponse.json({ error: 'Purchase order not found.' }, { status: 404 });
     }
+
+    await syncPurchaseOrderToStock(id, true);
 
     await prisma.purchaseOrder.delete({ where: { id } });
 

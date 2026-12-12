@@ -98,6 +98,7 @@ model PurchaseOrder {
   createdById   String
   createdBy     User           @relation("POCreator", fields: [createdById], references: [id])
   items         PurchaseItem[]
+  stockSynced   Boolean        @default(false)
   purchasedAt   DateTime       @default(now())
   receivedAt    DateTime?
   createdAt     DateTime       @default(now())
@@ -116,4 +117,55 @@ model PurchaseItem {
   unitPrice         Float            @default(0)
   specs             String           @default("")
   createdAt         DateTime         @default(now())
+}
+
+// Categories -----------------------------------------------------------------
+model Category {
+  id          String      @id @default(cuid())
+  name        String      @unique
+  description String      @default("")
+  assets      Asset[]
+  stockItems  StockItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+// Stock Inventory ------------------------------------------------------------
+model StockItem {
+  id            String   @id @default(cuid())
+  name          String
+  categoryId    String
+  assets      Asset[]
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  specs         String   @default("")
+  totalQty      Int      @default(0)
+  allocatedQty  Int      @default(0)
+  minStockLevel Int      @default(1)
+  lastUnitPrice Float    @default(0)
+  updatedAt     DateTime @updatedAt
+  createdAt     DateTime @default(now())
+
+  @@unique([name, categoryId, specs])
+}
+
+// Serialized Assets ----------------------------------------------------------
+model Asset {
+  id             String     @id @default(cuid())
+  assetTag       String     @unique // e.g. AST-2026-1042
+  serialNumber   String     @default("")
+  name           String
+  categoryId     String
+  category       Category   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  stockItemId    String?
+  stockItem      StockItem? @relation(fields: [stockItemId], references: [id], onDelete: SetNull)
+  specs          String     @default("")
+  purchaseCost   Float      @default(0)
+  purchaseDate   DateTime   @default(now())
+  warrantyExpiry DateTime?
+  status         String     @default("AVAILABLE") // AVAILABLE | ASSIGNED | IN_REPAIR | RETIRED
+  condition      String     @default("GOOD") // NEW | GOOD | FAIR | DAMAGED
+  location       String     @default("")
+  notes          String     @default("")
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
 }

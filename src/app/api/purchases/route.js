@@ -6,6 +6,7 @@ import { cookies } from 'next/headers';
 import prisma from '@/lib/prisma';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/session';
 import { syncRequisitionFulfillment } from '@/lib/purchases.server';
+import { syncPurchaseOrderToStock } from '@/lib/stock.server';
 
 const ALLOWED_PO_STATUSES = new Set(['ORDERED', 'RECEIVED', 'CANCELLED']);
 
@@ -162,6 +163,9 @@ export async function POST(request) {
 
     if (requisitionId) {
       await syncRequisitionFulfillment(requisitionId);
+    }
+    if (status === 'RECEIVED') {
+      await syncPurchaseOrderToStock(created.id);
     }
 
     return NextResponse.json(

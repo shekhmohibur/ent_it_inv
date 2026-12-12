@@ -20,6 +20,7 @@ model User {
   password              String
   role                  String          @default("USER")
   status                String          @default("PENDING") // PENDING | ACTIVE | REJECTED
+  employee              Employee?
   requisitionsRequested Requisition[]   @relation("Requester")
   requisitionsReviewed  Requisition[]   @relation("Reviewer")
   purchaseOrdersCreated PurchaseOrder[] @relation("POCreator")
@@ -168,4 +169,24 @@ model Asset {
   notes          String     @default("")
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
+}
+
+// Employees (HR / Staff Directory) -------------------------------------------
+model Employee {
+  id            String   @id @default(cuid())
+  employeeCode  String   @unique // e.g. EMP-1001
+  employeeName  String
+  company       String   @default("")
+  department    String   @default("")
+  section       String   @default("")
+  designation   String   @default("")
+  contactNumber String   @default("")
+  personalEmail String   @default("")
+  officeEmail   String   @default("")
+  joiningDate   DateTime @default(now())
+  status        String   @default("ACTIVE") // ACTIVE | INACTIVE | ON_LEAVE | RESIGNED
+  userId        String?  @unique
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }

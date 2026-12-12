@@ -77,6 +77,16 @@ export const SIDEBAR_NAVIGATION = [
     group: 'Administration',
     items: [
       {
+        id: 'employees',
+        label: 'Employees',
+        icon: 'users',
+        roles: ['ADMIN'],
+        children: [
+          { label: 'All Employees', href: '/employees' },
+          { label: 'Add Employee', href: '/employees/new' },
+        ],
+      },
+      {
         id: 'users',
         label: 'Users & Access',
         icon: 'users',
